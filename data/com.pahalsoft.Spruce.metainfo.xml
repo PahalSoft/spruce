@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>app.spruce.Spruce</id>
+  <id>com.pahalsoft.Spruce</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Spruce</name>
   <summary>Keep Ubuntu clean, fast and safe</summary>
-  <developer id="io.github.lokeshpahal">
+  <developer id="com.pahalsoft">
     <name>lokeshpahal</name>
   </developer>
   <description>
@@ -57,7 +57,10 @@
     <keyword>security</keyword>
     <keyword>antivirus</keyword>
   </keywords>
-  <launchable type="desktop-id">app.spruce.Spruce.desktop</launchable>
+  <replaces>
+    <id>app.spruce.Spruce</id>
+  </replaces>
+  <launchable type="desktop-id">com.pahalsoft.Spruce.desktop</launchable>
   <url type="homepage">https://pahalsoft.com/apps/spruce</url>
   <url type="bugtracker">https://github.com/PahalSoft/spruce/issues</url>
   <url type="vcs-browser">https://github.com/PahalSoft/spruce</url>
@@ -71,6 +74,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.7.0" date="2026-11-27">
+      <description>
+        <p>Spruce now runs on Ubuntu 24.04 LTS. Its app ID is now com.pahalsoft.Spruce; a dock icon pinned under the old ID moves over by itself.</p>
+      </description>
+    </release>
     <release version="0.6.4" date="2026-11-27">
       <description>
         <p>Fixes a crash in Duplicates when showing results.</p>

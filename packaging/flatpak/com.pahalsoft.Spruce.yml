@@ -1,0 +1,35 @@
+# Spruce, Flatpak edition: the home-folder tools only (see spruce/edition.py).
+#
+# Build and install locally from this checkout:
+#   flatpak-builder --user --install --force-clean build/flatpak packaging/flatpak/com.pahalsoft.Spruce.yml
+#
+# The Flathub copy of this manifest uses a git source (tag + commit) instead of the folder.
+app-id: com.pahalsoft.Spruce
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: spruce
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Cleaning your caches and Trash, Space Map, large files and duplicates all
+  # work on your home folder, so Spruce needs to read and change it.
+  - --filesystem=home
+  # Cloud: drives that GNOME Online Accounts mounts (Google Drive, OneDrive).
+  - --talk-name=org.gtk.vfs.*
+  - --filesystem=xdg-run/gvfs
+  - --filesystem=xdg-run/gvfsd
+modules:
+  - name: spruce
+    buildsystem: simple
+    build-commands:
+      - packaging/install-tree.sh / --prefix /app --flatpak
+      - python3 -m compileall -q /app/share/spruce
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - build
+          - .git

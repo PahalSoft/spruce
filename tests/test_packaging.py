@@ -44,10 +44,10 @@ class TestDeb(unittest.TestCase):
 
     def test_expected_files(self):
         for rel in ("usr/bin/spruce", "usr/libexec/spruce/spruce-helper", "usr/share/spruce/spruce/rules.toml",
-                    "usr/share/polkit-1/actions/app.spruce.Spruce.policy",
-                    "usr/share/applications/app.spruce.Spruce.desktop",
-                    "usr/share/metainfo/app.spruce.Spruce.metainfo.xml",
-                    "usr/share/icons/hicolor/scalable/apps/app.spruce.Spruce.svg",
+                    "usr/share/polkit-1/actions/com.pahalsoft.Spruce.policy",
+                    "usr/share/applications/com.pahalsoft.Spruce.desktop",
+                    "usr/share/metainfo/com.pahalsoft.Spruce.metainfo.xml",
+                    "usr/share/icons/hicolor/scalable/apps/com.pahalsoft.Spruce.svg",
                     "usr/share/doc/spruce/copyright"):
             self.assertTrue((self.tree / rel).is_file(), rel)
         every_py = {p.name for p in (ROOT / "spruce").glob("*.py")}
@@ -80,19 +80,19 @@ class TestDeb(unittest.TestCase):
             self.assertIn('"ok": false', out)
 
     def test_policy_points_at_the_installed_helper(self):
-        policy = (self.tree / "usr/share/polkit-1/actions/app.spruce.Spruce.policy").read_text()
+        policy = (self.tree / "usr/share/polkit-1/actions/com.pahalsoft.Spruce.policy").read_text()
         m = re.search(r'exec\.path">([^<]+)<', policy)
         self.assertEqual(m.group(1), str(engine.INSTALLED_HELPER))
 
     @unittest.skipUnless(shutil.which("desktop-file-validate"), "desktop-file-utils not installed")
     def test_desktop_file_is_clean(self):
-        p = subprocess.run(["desktop-file-validate", str(self.tree / "usr/share/applications/app.spruce.Spruce.desktop")],
+        p = subprocess.run(["desktop-file-validate", str(self.tree / "usr/share/applications/com.pahalsoft.Spruce.desktop")],
                            capture_output=True, text=True)
         self.assertEqual((p.returncode, p.stdout.strip()), (0, ""))
 
     @unittest.skipUnless(shutil.which("appstreamcli"), "appstream not installed")
     def test_metainfo_validates_and_matches_version(self):
-        path = self.tree / "usr/share/metainfo/app.spruce.Spruce.metainfo.xml"
+        path = self.tree / "usr/share/metainfo/com.pahalsoft.Spruce.metainfo.xml"
         p = subprocess.run(["appstreamcli", "validate", "--no-net", str(path)], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn(f'version="{spruce.__version__}"', path.read_text())

@@ -111,7 +111,7 @@ packaging/build-deb.sh               # build build/spruce_<version>_all.deb
 python3 -m unittest discover -s tests -t .
 ```
 
-Needs Python 3.11+, GTK 4, libadwaita 1.6+ and PyGObject — all part of a
+Needs Python 3.11+, GTK 4.12+, libadwaita 1.5+ and PyGObject — all part of a
 standard Ubuntu desktop.
 
 | Path | What it is |

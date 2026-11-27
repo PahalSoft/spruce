@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+# The same files as the GitHub .deb: packaging/install-tree.sh lays them out.
+
+%:
+	dh $@
+
+override_dh_auto_build:
+
+# The tests need GTK and a display; they run before each release instead.
+override_dh_auto_test:
+
+override_dh_auto_install:
+	packaging/install-tree.sh debian/spruce

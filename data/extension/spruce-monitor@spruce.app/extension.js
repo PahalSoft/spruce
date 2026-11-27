@@ -11,7 +11,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const APP_ID = 'app.spruce.Spruce.desktop';
+const APP_ID = 'com.pahalsoft.Spruce.desktop';
 const INTERVAL_SECONDS = 5;
 const DISK_WARN = 0.9;
 const decoder = new TextDecoder();

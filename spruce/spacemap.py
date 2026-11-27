@@ -17,6 +17,8 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango  # noqa: E402
 
 from .sizescan import SMALL_FILE, Node, scan_tree  # noqa: E402,F401 - re-exported for tests
+from . import edition  # noqa: E402
+from .ui_common import spinner  # noqa: E402
 
 fmt = GLib.format_size
 MAX_TILES = 60                # tiles drawn per level; the rest become "smaller items"
@@ -209,7 +211,7 @@ def folder_label(path: str) -> str:
 
 
 class SpaceMapPage(Gtk.Box):
-    LOCATIONS = [("Home folder", str(Path.home())), ("Whole Ubuntu drive", "/")]
+    LOCATIONS = [("Home folder", str(Path.home()))] + ([] if edition.SANDBOXED else [("Whole Ubuntu drive", "/")])
     CHOOSE = "Choose a folder…"
     MAX_RECENT = 5             # folders you picked stay in the menu (newest first)
 
@@ -244,13 +246,14 @@ class SpaceMapPage(Gtk.Box):
 
         self.stack = Gtk.Stack(vexpand=True)
         empty = Adw.StatusPage(icon_name="drive-harddisk-symbolic", title="See what fills your drive",
-                               description="Choose your home folder, the whole drive or any folder, and press "
-                                           "Scan. Big folders show as big tiles; click a tile to look inside.")
+                               description=("Choose your home folder or any folder, and press " if edition.SANDBOXED
+                                            else "Choose your home folder, the whole drive or any folder, and press ")
+                               + "Scan. Big folders show as big tiles; click a tile to look inside.")
         self.stack.add_named(empty, "empty")
 
         scanning = Adw.StatusPage(title="Scanning…")
         sbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER)
-        sbox.append(Adw.Spinner(width_request=32, height_request=32))
+        sbox.append(spinner(width_request=32, height_request=32))
         self.progress_label = Gtk.Label(ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=60,
                                         css_classes=["dim-label"])
         sbox.append(self.progress_label)

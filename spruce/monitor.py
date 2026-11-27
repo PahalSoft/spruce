@@ -1,6 +1,7 @@
 """Install, enable and remove the Spruce Monitor top-bar extension, and the app launcher."""
 from __future__ import annotations
 
+import ast
 import os
 import shutil
 import subprocess
@@ -14,7 +15,7 @@ SOURCE = PROJECT_ROOT / "data" / "extension" / UUID
 DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 TARGET = DATA / "gnome-shell/extensions" / UUID
 SYSTEM_EXT = Path("/usr/share/gnome-shell/extensions") / UUID    # from the .deb
-LAUNCHER = DATA / "applications/app.spruce.Spruce.desktop"
+LAUNCHER = DATA / "applications/com.pahalsoft.Spruce.desktop"
 
 
 def launcher_text() -> str:
@@ -29,12 +30,50 @@ def launcher_text() -> str:
         "Icon=edit-clear-all\n"
         "Terminal=false\n"
         "Categories=Utility;\n"
-        "StartupWMClass=app.spruce.Spruce\n"
+        "StartupWMClass=com.pahalsoft.Spruce\n"
         "Actions=smart-scan;\n\n"
         "[Desktop Action smart-scan]\n"
         "Name=Run Smart Scan\n"
         f"Exec={exe} -m spruce --smart-scan\n"
     )
+
+
+OLD_DESKTOP_ID = "app.spruce.Spruce.desktop"        # before 0.7.0
+NEW_DESKTOP_ID = "com.pahalsoft.Spruce.desktop"
+
+
+def migrate_old_app_id(run=subprocess.run) -> bool:
+    """Carry a dock icon pinned under the old app ID over to the new one, and remove the
+    old source-checkout launcher. Safe to call every start; returns True if it changed anything."""
+    changed = False
+    old_launcher = DATA / "applications" / OLD_DESKTOP_ID
+    try:
+        if old_launcher.is_file() and "-m spruce" in old_launcher.read_text():
+            old_launcher.unlink()
+            changed = True
+    except OSError:
+        pass
+    try:
+        got = run(["gsettings", "get", "org.gnome.shell", "favorite-apps"],
+                  capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return changed
+    if got.returncode != 0 or OLD_DESKTOP_ID not in got.stdout:
+        return changed
+    try:
+        favs = ast.literal_eval(got.stdout.strip().removeprefix("@as "))
+    except (ValueError, SyntaxError):
+        return changed
+    new = []
+    for app in favs:
+        app = NEW_DESKTOP_ID if app == OLD_DESKTOP_ID else app
+        if app not in new:
+            new.append(app)
+    try:
+        run(["gsettings", "set", "org.gnome.shell", "favorite-apps", str(new)], timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return changed
+    return True
 
 
 def install_launcher() -> None:

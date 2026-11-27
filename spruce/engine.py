@@ -15,6 +15,8 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import edition
+
 PKG_DIR = Path(__file__).resolve().parent
 RULES_FILE = PKG_DIR / "rules.toml"
 HELPER = PKG_DIR / "helper.py"
@@ -83,7 +85,7 @@ def load_rules(path: Path = RULES_FILE) -> list[Rule]:
         valid = SYSTEM_KINDS if r.needs_admin else USER_KINDS
         if r.kind not in valid:
             raise ValueError(f"rule {r.id}: kind {r.kind!r} not valid for group {r.group!r}")
-    return rules
+    return [r for r in rules if edition.rule_allowed(r)]
 
 
 # ------------------------------------------------------------------ helpers
@@ -204,8 +206,8 @@ def docker_reclaimable() -> int:
     return 0
 
 
-def disk_usage(path: str = "/") -> tuple[int, int, int]:
-    u = shutil.disk_usage(path)
+def disk_usage(path: str | None = None) -> tuple[int, int, int]:
+    u = shutil.disk_usage(path or edition.DISK_PATH)
     return u.total, u.used, u.free
 
 
@@ -319,7 +321,7 @@ def run_helper(kinds: list[str]) -> dict[str, tuple[bool, str]]:
 
 def clean(results: list[ScanResult], rules: list[Rule]):
     """Clean the given items. Returns ([(rule, ok, message)], bytes freed on /)."""
-    free_before = shutil.disk_usage("/").free
+    free_before = shutil.disk_usage(edition.DISK_PATH).free
     outcomes = []
     for r in results:
         if not r.rule.needs_admin:
@@ -336,7 +338,7 @@ def clean(results: list[ScanResult], rules: list[Rule]):
                 outcomes.append((r.rule, ok, msg))
         except PermissionError as e:
             outcomes += [(r.rule, False, str(e)) for r in system]
-    freed = max(0, shutil.disk_usage("/").free - free_before)
+    freed = max(0, shutil.disk_usage(edition.DISK_PATH).free - free_before)
     _log_history(outcomes, freed)
     return outcomes, freed
 

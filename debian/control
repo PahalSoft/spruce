@@ -1,0 +1,28 @@
+Source: spruce
+Section: utils
+Priority: optional
+Maintainer: lokeshpahal <lokeshpahal@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), python3
+Standards-Version: 4.7.0
+Homepage: https://pahalsoft.com/apps/spruce
+Vcs-Browser: https://github.com/PahalSoft/spruce
+Vcs-Git: https://github.com/PahalSoft/spruce.git
+Rules-Requires-Root: no
+
+Package: spruce
+Architecture: all
+Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-4.0 (>= 4.12), gir1.2-adw-1 (>= 1.5), gir1.2-gdkpixbuf-2.0, pkexec, libglib2.0-bin, systemd, ${misc:Depends}
+Recommends: fwupd, ufw, libnotify-bin, gnome-shell
+Suggests: clamav, clamav-freshclam, rclone
+Replaces: spruce-pro
+Breaks: spruce-pro
+Description: Keep Ubuntu clean, fast and safe
+ Spruce finds and removes junk (caches, logs, old Snap versions, leftover
+ packages), shows what fills your drive, finds large and forgotten files,
+ uninstalls apps completely, installs all updates in one place, checks security
+ settings and scans for viruses with ClamAV. Nothing is deleted without
+ confirmation, and your own files always go to the Trash.
+ .
+ It also finds duplicate files and similar photos, shows what uses memory and
+ slows startup, reports what fills Google Drive or OneDrive, runs an optional
+ weekly check and can show free space in the top bar. Free and open source.

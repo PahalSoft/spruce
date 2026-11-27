@@ -1,23 +1,25 @@
 """Spruce main window: Smart Scan, Cleanup, Space Map, My Files, Applications, Updates."""
 from __future__ import annotations
 
+import threading
+
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import SUPPORT_URL, __version__, engine, protection, updates  # noqa: E402
+from . import SUPPORT_URL, __version__, edition, engine, monitor, protection, updates  # noqa: E402
 from .spacemap import SpaceMapPage  # noqa: E402
 from .ui_apps import AppsPage  # noqa: E402
-from .ui_common import in_thread  # noqa: E402
+from .ui_common import in_thread, spinner  # noqa: E402
 from .ui_cloud import CloudPage  # noqa: E402
 from .ui_files import FilesPage  # noqa: E402
 from .ui_performance import PerformancePage  # noqa: E402
 from .ui_protection import ProtectionPage  # noqa: E402
 from .ui_updates import UpdatesPage  # noqa: E402
 
-APP_ID = "app.spruce.Spruce"
+APP_ID = "com.pahalsoft.Spruce"
 
 COFFEE_CSS = """
 .coffee-banner {
@@ -48,6 +50,7 @@ PAGES = [
     ("protection", "Protection", "security-high-symbolic"),
     ("cloud", "Cloud", "folder-remote-symbolic"),
 ]
+VISIBLE_PAGES = [p for p in PAGES if edition.page_allowed(p[0])]
 
 
 class SpruceWindow(Adw.ApplicationWindow):
@@ -66,15 +69,14 @@ class SpruceWindow(Adw.ApplicationWindow):
         self.space_page = SpaceMapPage(self.toasts)
         self.stack.add_named(self.space_page, "space")
         self.stack.add_named(FilesPage(), "files")
-        self.stack.add_named(AppsPage(), "apps")
-        self.stack.add_named(UpdatesPage(), "updates")
-        self.stack.add_named(PerformancePage(), "performance")
-        self.stack.add_named(ProtectionPage(), "protection")
-        self.stack.add_named(CloudPage(), "cloud")
+        for key, page in (("apps", AppsPage), ("updates", UpdatesPage), ("performance", PerformancePage),
+                          ("protection", ProtectionPage), ("cloud", CloudPage)):
+            if edition.page_allowed(key):         # the Flatpak edition leaves some out
+                self.stack.add_named(page(), key)
 
         # sidebar
         self.sidebar = Gtk.ListBox(css_classes=["navigation-sidebar"])
-        for key, title, icon in PAGES:
+        for key, title, icon in VISIBLE_PAGES:
             box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6)
             box.append(Gtk.Image(icon_name=icon))
             box.append(Gtk.Label(label=title, xalign=0, hexpand=True))
@@ -149,7 +151,9 @@ class SpruceWindow(Adw.ApplicationWindow):
         page = Adw.PreferencesPage()
         dlg.add(page)
         from .prefs import groups
-        for group in [*groups(self), self._support_group()]:
+        # The weekly check and top-bar monitor live outside the app, so not in the sandbox.
+        extra = [] if edition.SANDBOXED else groups(self)
+        for group in [*extra, self._support_group()]:
             page.add(group)
         self._prefs = dlg
         dlg.connect("closed", lambda *_: setattr(self, "_prefs", None))
@@ -198,7 +202,7 @@ class SpruceWindow(Adw.ApplicationWindow):
                         support_url=SUPPORT_URL).present(self)
 
     def go_to(self, key: str):
-        for i, (k, _, _) in enumerate(PAGES):
+        for i, (k, _, _) in enumerate(VISIBLE_PAGES):
             if k == key:
                 self.sidebar.select_row(self.sidebar.get_row_at_index(i))
 
@@ -239,7 +243,7 @@ class SpruceWindow(Adw.ApplicationWindow):
             [r for r in self.results if r.rule.recommended and r.cleanable]))
         self.review_btn = Gtk.Button(label="Review items", css_classes=["pill"], visible=False)
         self.review_btn.connect("clicked", lambda *_: self.go_to("cleanup"))
-        self.scan_spinner = Adw.Spinner(visible=False, width_request=32, height_request=32)
+        self.scan_spinner = spinner(visible=False, width_request=32, height_request=32)
         for w in (self.scan_spinner, self.scan_btn, self.clean_rec_btn, self.review_btn):
             buttons.append(w)
         # Smart Scan also checks for updates; shown as a link to the Updates page.
@@ -259,6 +263,9 @@ class SpruceWindow(Adw.ApplicationWindow):
 
     def _check_updates(self):
         self.updates_btn.set_visible(False)
+        self.security_btn.set_visible(False)
+        if edition.SANDBOXED:                     # no Updates or Protection pages in the sandbox
+            return
 
         def done(report):
             if isinstance(report, Exception):
@@ -284,7 +291,7 @@ class SpruceWindow(Adw.ApplicationWindow):
         in_thread(protection.run_checks, security_done)
 
     def _update_disk(self):
-        total, used, free = engine.disk_usage("/")
+        total, used, free = engine.disk_usage()
         self.disk_bar.set_value(used / total)
         self.disk_label.set_label(f"{fmt(used)} used of {fmt(total)} · {fmt(free)} free")
 
@@ -499,6 +506,8 @@ class SpruceApp(Adw.Application):
         about = Gio.SimpleAction.new("about", None)
         about.connect("activate", lambda *_: self._window().show_about())
         self.add_action(about)
+        if not GLib.getenv("SPRUCE_PAGE"):           # not during screenshots and tests
+            threading.Thread(target=monitor.migrate_old_app_id, daemon=True).start()
 
     def _window(self) -> "SpruceWindow":
         win = self.get_active_window() or SpruceWindow(self)

@@ -14,6 +14,13 @@ fmt = GLib.format_size
 esc = GLib.markup_escape_text
 
 
+def spinner(**props) -> Gtk.Widget:
+    """A loading spinner: libadwaita's where it has one (1.6+), GTK's on Ubuntu 24.04."""
+    if hasattr(Adw, "Spinner"):
+        return Adw.Spinner(**props)
+    return Gtk.Spinner(spinning=True, **props)
+
+
 def in_thread(work, done):
     """Run work() in a background thread, then done(result) on the UI thread.
     If work() raises, done() receives the exception."""
@@ -104,7 +111,7 @@ class Panel(Gtk.Stack):
 
         self.busy_page = Adw.StatusPage(title="Working…")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, halign=Gtk.Align.CENTER)
-        box.append(Adw.Spinner(width_request=32, height_request=32))
+        box.append(spinner(width_request=32, height_request=32))
         self.busy_label = Gtk.Label(css_classes=["dim-label"], ellipsize=Pango.EllipsizeMode.MIDDLE,
                                     max_width_chars=70)
         box.append(self.busy_label)
