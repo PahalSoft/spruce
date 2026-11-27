@@ -64,7 +64,7 @@ Then open **Spruce** from the app grid, or run `spruce`. To remove it:
 
 Spruce is free, with no ads, no tracking and nothing locked. If it saved you
 some time or space, you can
-[buy the developer a coffee](https://buymeacoffee.com/pahalokesh). ☕
+[buy the developer a coffee](https://buymeacoffee.com/lokeshpahal). ☕
 
 ## Build and run from source
 
