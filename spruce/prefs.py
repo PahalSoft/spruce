@@ -1,0 +1,75 @@
+"""Preferences: weekly check and top-bar monitor."""
+from __future__ import annotations
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw  # noqa: E402
+
+from .ui_common import ago, fmt  # noqa: E402
+
+from . import monitor, schedule  # noqa: E402
+
+
+def weekly_status() -> str:
+    parts = []
+    if schedule.is_enabled():
+        nxt = schedule.next_run()
+        parts.append(f"Next check: {nxt}" if nxt else "Scheduled")
+    else:
+        parts.append("Off")
+    last = schedule.last_scan()
+    if last:
+        parts.append(f"last check {ago(last['time'])}: {fmt(last['junk'])} junk, "
+                     f"{last['updates']} updates, {len(last['security'])} security issues")
+    return " · ".join(parts)
+
+
+def monitor_status() -> str:
+    if not monitor.enabled():
+        return "Off"
+    return "On" if monitor.running() else "Turned on; log out and back in to see it"
+
+
+def groups(window) -> list[Adw.PreferencesGroup]:
+    def toast(text, timeout=4):
+        window.toasts.add_toast(Adw.Toast(title=text, timeout=timeout))
+
+    weekly = Adw.PreferencesGroup(
+        title="Weekly check",
+        description="Every Monday morning (or at the next startup if the computer was off) Spruce measures "
+                    "junk, updates, security and free space, and notifies you if something needs a look. "
+                    "It never deletes anything by itself.")
+    sw = Adw.SwitchRow(title="Check every week", active=schedule.is_enabled())
+    status = Adw.ActionRow(title="Status", subtitle=weekly_status())
+
+    def toggle_weekly(row, _p):
+        try:
+            schedule.enable() if row.get_active() else schedule.disable()
+        except Exception as e:  # noqa: BLE001
+            toast(f"Couldn't change the weekly check: {e}")
+        status.set_subtitle(weekly_status())
+    sw.connect("notify::active", toggle_weekly)
+    weekly.add(sw)
+    weekly.add(status)
+
+    bar = Adw.PreferencesGroup(
+        title="Top bar",
+        description="Shows free space in the top bar, with memory and processor use in its menu, and warns "
+                    "you when the drive is over 90% full.")
+    mon = Adw.SwitchRow(title="Storage monitor in the top bar", active=monitor.enabled(),
+                        subtitle=monitor_status())
+
+    def toggle_monitor(row, _p):
+        try:
+            if row.get_active():
+                toast(monitor.install(), timeout=6)
+            else:
+                monitor.uninstall()
+        except Exception as e:  # noqa: BLE001
+            toast(f"Couldn't change the top bar monitor: {e}")
+        row.set_subtitle(monitor_status())
+    mon.connect("notify::active", toggle_monitor)
+    bar.add(mon)
+    return [weekly, bar]

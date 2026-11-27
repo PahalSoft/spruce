@@ -1,4 +1,4 @@
-"""My Files page: large & old files, and duplicate files."""
+"""My Files page: large & old files, duplicates and similar photos."""
 from __future__ import annotations
 
 import gi
@@ -24,12 +24,10 @@ class FilesPage(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         views = Adw.ViewStack(vexpand=True)
         views.add_titled_with_icon(LargeFilesView(), "large", "Large & Old", "document-open-recent-symbolic")
-        # Duplicates and Similar Photos are Spruce Pro: the add-on's tab, or a locked screen.
-        from . import pro
-        from .ui_pro import LockedPage
-        for key, name in (("duplicates", "dups"), ("similar_photos", "photos")):
-            f = pro.FEATURES[key]
-            views.add_titled_with_icon(pro.files_tab(key) or LockedPage(key), name, f.title, f.icon)
+        from .ui_duplicates import DuplicatesView     # imported here: they build on SelectableView below
+        from .ui_photos import SimilarPhotosView
+        views.add_titled_with_icon(DuplicatesView(), "dups", "Duplicates", "edit-copy-symbolic")
+        views.add_titled_with_icon(SimilarPhotosView(), "photos", "Similar Photos", "image-x-generic-symbolic")
         self.append(Adw.ViewSwitcher(stack=views, policy=Adw.ViewSwitcherPolicy.WIDE,
                                      halign=Gtk.Align.CENTER, margin_top=8, margin_bottom=4))
         self.append(views)

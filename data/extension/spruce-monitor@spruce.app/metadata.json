@@ -1,0 +1,7 @@
+{
+  "uuid": "spruce-monitor@spruce.app",
+  "name": "Spruce Monitor",
+  "description": "Free space, memory and processor use in the top bar, with a warning when your drive is nearly full. Part of Spruce.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "url": "https://pahalsoft.com/apps/spruce"
+}

@@ -34,7 +34,7 @@ class TestDeb(unittest.TestCase):
     def test_metadata(self):
         self.assertEqual(self.deb.name, f"spruce_{spruce.__version__}_all.deb")
         self.assertEqual(self.field("Version"), spruce.__version__)
-        for dep in ("python3-gi", "python3-cryptography", "gir1.2-gtk-4.0", "gir1.2-adw-1", "pkexec"):
+        for dep in ("python3-gi", "gir1.2-gtk-4.0", "gir1.2-adw-1", "pkexec"):
             self.assertIn(dep, self.field("Depends"))
 
     def test_everything_is_root_owned(self):
@@ -54,13 +54,22 @@ class TestDeb(unittest.TestCase):
         packaged = {p.name for p in (self.tree / "usr/share/spruce/spruce").glob("*.py")}
         self.assertEqual(every_py, packaged)
 
-    def test_core_package_has_no_pro_code(self):
-        """Open core: Pro features, the extension and the timer ship only in spruce-pro."""
+    def test_everything_is_in_one_free_package(self):
+        """No add-on any more: the extension and the weekly-check units ship in spruce itself."""
+        from spruce import monitor
+        for rel in (f"usr/share/gnome-shell/extensions/{monitor.UUID}/extension.js",
+                    "usr/lib/systemd/user/spruce-scan.timer", "usr/lib/systemd/user/spruce-scan.service"):
+            self.assertTrue((self.tree / rel).is_file(), rel)
         listing = subprocess.run(["dpkg-deb", "-c", str(self.deb)], capture_output=True, text=True).stdout
-        for banned in ("spruce_pro", "gnome-shell/extensions", "systemd/user", "photos.py", "cloud.py",
-                       "duplicates.py", "performance.py", "schedule.py", "monitor.py"):
-            self.assertNotIn(banned, listing)
-        self.assertIn("licensing.py", listing)
+        for gone in ("licensing.py", "ui_pro.py", "spruce_pro", "LICENSE-PRO"):
+            self.assertNotIn(gone, listing)
+        self.assertIn("spruce-pro", self.field("Replaces"))
+        self.assertNotIn("cryptography", self.field("Depends"))
+
+    def test_units_use_installed_command(self):
+        svc = (self.tree / "usr/lib/systemd/user/spruce-scan.service").read_text()
+        self.assertIn("ExecStart=/usr/bin/spruce --background-scan", svc)
+        self.assertNotIn("PYTHONPATH", svc)
 
     def test_helper_is_isolated_and_refuses_without_root(self):
         helper = self.tree / "usr/libexec/spruce/spruce-helper"
@@ -87,6 +96,16 @@ class TestDeb(unittest.TestCase):
         p = subprocess.run(["appstreamcli", "validate", "--no-net", str(path)], capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn(f'version="{spruce.__version__}"', path.read_text())
+
+
+class TestSourceMode(unittest.TestCase):
+    def test_source_service_and_extension_come_from_the_checkout(self):
+        from spruce import monitor, schedule
+        self.assertIn(f"PYTHONPATH={schedule.PROJECT_ROOT}", schedule.service_text())
+        self.assertEqual(schedule.PROJECT_ROOT, ROOT)
+        self.assertFalse(schedule.packaged_units())
+        self.assertFalse(monitor.packaged())
+        self.assertTrue((monitor.SOURCE / "extension.js").is_file())
 
 
 class TestInstalledMode(unittest.TestCase):

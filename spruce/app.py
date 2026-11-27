@@ -7,12 +7,13 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from . import __version__, engine, pro, protection, updates  # noqa: E402
+from . import SUPPORT_URL, __version__, engine, protection, updates  # noqa: E402
 from .spacemap import SpaceMapPage  # noqa: E402
 from .ui_apps import AppsPage  # noqa: E402
 from .ui_common import in_thread  # noqa: E402
+from .ui_cloud import CloudPage  # noqa: E402
 from .ui_files import FilesPage  # noqa: E402
-from .ui_pro import LockedPage, licence_group, locked_preference_group  # noqa: E402
+from .ui_performance import PerformancePage  # noqa: E402
 from .ui_protection import ProtectionPage  # noqa: E402
 from .ui_updates import UpdatesPage  # noqa: E402
 
@@ -50,9 +51,9 @@ class SpruceWindow(Adw.ApplicationWindow):
         self.stack.add_named(FilesPage(), "files")
         self.stack.add_named(AppsPage(), "apps")
         self.stack.add_named(UpdatesPage(), "updates")
-        self.stack.add_named(self._pro_page("performance"), "performance")
+        self.stack.add_named(PerformancePage(), "performance")
         self.stack.add_named(ProtectionPage(), "protection")
-        self.stack.add_named(self._pro_page("cloud"), "cloud")
+        self.stack.add_named(CloudPage(), "cloud")
 
         # sidebar
         self.sidebar = Gtk.ListBox(css_classes=["navigation-sidebar"])
@@ -60,9 +61,6 @@ class SpruceWindow(Adw.ApplicationWindow):
             box = Gtk.Box(spacing=12, margin_top=6, margin_bottom=6, margin_start=6)
             box.append(Gtk.Image(icon_name=icon))
             box.append(Gtk.Label(label=title, xalign=0, hexpand=True))
-            if key in pro.FEATURES:
-                row_tag = Gtk.Label(label="Pro", css_classes=["caption", "dim-label"], margin_end=6)
-                box.append(row_tag)
             row = Gtk.ListBoxRow(child=box)
             row.page_key = key
             self.sidebar.append(row)
@@ -77,6 +75,7 @@ class SpruceWindow(Adw.ApplicationWindow):
         header = Adw.HeaderBar(title_widget=self.page_title)
         menu = Gio.Menu()
         menu.append("Preferences", "app.preferences")
+        menu.append("Buy me a coffee", "app.support")
         menu.append("About Spruce", "app.about")
         header.pack_end(Gtk.MenuButton(icon_name="open-menu-symbolic", menu_model=menu,
                                        tooltip_text="Main menu", primary=True))
@@ -103,25 +102,6 @@ class SpruceWindow(Adw.ApplicationWindow):
             self.go_to("space")
             self.space_page.scan_path(test_path)
 
-    # ------------------------------------------------------------ Spruce Pro
-
-    def _pro_page(self, key: str):
-        return pro.page(key) or LockedPage(key)
-
-    def refresh_pro(self):
-        """Rebuild Pro pages after a trial starts or a licence is added or removed."""
-        current = self.stack.get_visible_child_name()
-        for key in ("files", "performance", "cloud"):
-            old = self.stack.get_child_by_name(key)
-            self.stack.remove(old)
-            new = FilesPage() if key == "files" else self._pro_page(key)
-            self.stack.add_named(new, key)
-        if current:
-            self.stack.set_visible_child_name(current)
-        if getattr(self, "_prefs", None) is not None:
-            self._prefs.close()
-            self.show_preferences()
-
     # ------------------------------------------------------------ navigation
 
     def _on_page_selected(self, _box, row):
@@ -147,12 +127,27 @@ class SpruceWindow(Adw.ApplicationWindow):
         dlg = Adw.PreferencesDialog(title="Preferences")
         page = Adw.PreferencesPage()
         dlg.add(page)
-        page.add(licence_group(self))
-        for group in pro.preference_groups(self) or [locked_preference_group()]:
+        from .prefs import groups
+        for group in [*groups(self), self._support_group()]:
             page.add(group)
         self._prefs = dlg
         dlg.connect("closed", lambda *_: setattr(self, "_prefs", None))
         dlg.present(self)
+
+    def _support_group(self) -> Adw.PreferencesGroup:
+        group = Adw.PreferencesGroup(
+            title="Support Spruce",
+            description="Spruce is free, with no ads, no tracking and nothing locked. "
+                        "If it saved you some time or space, you can buy the developer a coffee.")
+        row = Adw.ActionRow(title="Buy me a coffee", subtitle="Opens a page in your browser",
+                            activatable=True)
+        row.add_suffix(Gtk.Image(icon_name="adw-external-link-symbolic"))
+        row.connect("activated", lambda *_: self.open_support())
+        group.add(row)
+        return group
+
+    def open_support(self):
+        Gtk.UriLauncher.new(SUPPORT_URL).launch(self, None, None, None)
 
     def show_about(self):
         Adw.AboutDialog(application_name="Spruce", application_icon=APP_ID, version=__version__,
@@ -160,7 +155,8 @@ class SpruceWindow(Adw.ApplicationWindow):
                         website="https://pahalsoft.com/apps/spruce",
                         issue_url="https://github.com/PahalSoft/spruce/issues",
                         copyright="© 2026 lokeshpahal",
-                        license_type=Gtk.License.GPL_3_0).present(self)
+                        license_type=Gtk.License.GPL_3_0,
+                        support_url=SUPPORT_URL).present(self)
 
     def go_to(self, key: str):
         for i, (k, _, _) in enumerate(PAGES):
@@ -454,6 +450,9 @@ class SpruceApp(Adw.Application):
         prefs = Gio.SimpleAction.new("preferences", None)
         prefs.connect("activate", lambda *_: self._window().show_preferences())
         self.add_action(prefs)
+        support = Gio.SimpleAction.new("support", None)
+        support.connect("activate", lambda *_: self._window().open_support())
+        self.add_action(support)
         about = Gio.SimpleAction.new("about", None)
         about.connect("activate", lambda *_: self._window().show_about())
         self.add_action(about)

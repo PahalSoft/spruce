@@ -33,8 +33,16 @@ Then open **Spruce** from the app grid, or run `spruce`. To remove it:
 - **Applications** — uninstall apt, Snap and Flatpak apps completely, and find
   folders left behind by apps that are already gone.
 - **Updates** — Ubuntu packages, Snaps, Flatpaks and firmware in one list.
+- **Duplicates & Similar Photos** — exact copies found by content, and resized or
+  re-saved photos; one copy of each is always kept.
+- **Performance** — what uses memory and processor, startup apps, and why
+  startup is slow.
 - **Protection** — eleven security checks with safe one-click fixes, and ClamAV
   virus scanning with a locked quarantine.
+- **Cloud** — what fills your Google Drive or OneDrive, and which files you also
+  keep on this computer.
+- **Weekly check & top-bar monitor** — optional: a weekly scan that tells you when
+  something needs a look, and free space in the top bar.
 
 | | |
 |---|---|
@@ -52,13 +60,11 @@ Then open **Spruce** from the app grid, or run `spruce`. To remove it:
   the app.
 - No account, no analytics, no tracking. Spruce sends nothing to anyone.
 
-## Spruce Pro
+## Support Spruce
 
-Spruce is open core. This repository is the free app, and it is complete on its
-own. [Spruce Pro](https://pahalsoft.com/apps/spruce#pro) is an optional paid
-add-on that adds Duplicates, Similar Photos, Performance tools, a Cloud storage
-report, a weekly check and a top-bar monitor. The app includes a 14-day free
-trial; Pro licences are checked offline on your computer.
+Spruce is free, with no ads, no tracking and nothing locked. If it saved you
+some time or space, you can
+[buy the developer a coffee](https://buymeacoffee.com/pahalokesh). ☕
 
 ## Build and run from source
 
@@ -69,8 +75,8 @@ packaging/build-deb.sh               # build build/spruce_<version>_all.deb
 python3 -m unittest discover -s tests -t .
 ```
 
-Needs Python 3.11+, GTK 4, libadwaita 1.6+, PyGObject and `python3-cryptography`
-— all part of a standard Ubuntu desktop.
+Needs Python 3.11+, GTK 4, libadwaita 1.6+ and PyGObject — all part of a
+standard Ubuntu desktop.
 
 | Path | What it is |
 |---|---|
@@ -79,7 +85,8 @@ Needs Python 3.11+, GTK 4, libadwaita 1.6+, PyGObject and `python3-cryptography`
 | `spruce/helper.py` | The admin helper: a fixed list of system actions, run through `pkexec`. |
 | `spruce/files.py`, `apps.py`, `updates.py`, `protection.py` | Large files, apps and leftovers, updates, security checks and quarantine. |
 | `spruce/spacemap.py` | The Space Map scanner and squarified treemap. |
-| `spruce/licensing.py`, `pro.py`, `ui_pro.py` | Offline licence checks, finding the optional Pro add-on, and its locked screens. |
+| `spruce/duplicates.py`, `photos.py`, `performance.py`, `cloud.py` | Duplicates, similar photos, performance and the cloud report. |
+| `spruce/schedule.py`, `monitor.py` | The weekly check (systemd user timer) and the top-bar extension in `data/extension/`. |
 | `spruce/app.py`, `ui_*.py` | The GTK 4 / libadwaita interface. |
 | `data/` | Icon, launcher, AppStream metadata and polkit policy. |
 | `packaging/build-deb.sh` | Builds the `.deb` with plain `dpkg-deb`. |
@@ -96,6 +103,3 @@ Foundation, either version 3 of the License, or (at your option) any later
 version. It is distributed in the hope that it will be useful, but WITHOUT ANY
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
 PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
-
-The Spruce Pro add-on is not part of this repository and is not covered by this
-licence.

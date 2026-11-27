@@ -6,11 +6,10 @@ def main() -> int:
         from .engine import cli_scan
         cli_scan()
         return 0
-    if any(a.startswith("--") and a not in ("--smart-scan",) for a in sys.argv[1:]):
-        from . import pro
-        handled = pro.run_cli(sys.argv)          # e.g. --background-scan, from Spruce Pro
-        if handled is not None:
-            return handled
+    if "--background-scan" in sys.argv:          # the weekly check, run by a systemd user timer
+        from .schedule import background_scan
+        background_scan()
+        return 0
     from .app import run
     return run(sys.argv)
 

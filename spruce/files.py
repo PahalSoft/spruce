@@ -1,4 +1,4 @@
-"""My Files engine: large and old files in your home folder (duplicates are in Spruce Pro).
+"""My Files engine: large and old files in your home folder (duplicates are in duplicates.py).
 
 Only looks at your own files: hidden folders (app settings and caches) and
 build/dependency folders are skipped. Removal always goes to the Trash.

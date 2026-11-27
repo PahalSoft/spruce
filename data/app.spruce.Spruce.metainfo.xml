@@ -28,6 +28,7 @@
   <url type="homepage">https://pahalsoft.com/apps/spruce</url>
   <url type="bugtracker">https://github.com/PahalSoft/spruce/issues</url>
   <url type="vcs-browser">https://github.com/PahalSoft/spruce</url>
+  <url type="donation">https://buymeacoffee.com/pahalokesh</url>
   <categories>
     <category>System</category>
     <category>Utility</category>
@@ -37,6 +38,12 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.6.0" date="2026-11-27">
+      <description>
+        <p>Spruce is now completely free and open source. Duplicates, similar photos, performance, cloud,
+        the weekly check and the top-bar monitor are part of the app, with no licence or trial.</p>
+      </description>
+    </release>
     <release version="0.5.0" date="2026-11-27">
       <description>
         <p>Spruce Pro: duplicates, similar photos, performance, cloud, the weekly check and the top-bar monitor

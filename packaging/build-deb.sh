@@ -1,6 +1,5 @@
 #!/bin/bash
-# Build the Spruce (free, GPL core) .deb package. The Pro add-on has its own
-# script, packaging/build-pro-deb.sh.
+# Build the Spruce .deb package.
 #
 #   packaging/build-deb.sh [output-dir]     (default output: build/)
 #
@@ -45,6 +44,23 @@ sed '1s|^#!.*|#!/usr/bin/python3 -I|' "$ROOT/spruce/helper.py" > usr/libexec/spr
 chmod 0755 usr/libexec/spruce/spruce-helper
 install_file 0644 "$ROOT/data/app.spruce.Spruce.policy" usr/share/polkit-1/actions/app.spruce.Spruce.policy
 
+# ---- top-bar extension (system-wide; each user switches it on in Preferences)
+UUID="spruce-monitor@spruce.app"
+for f in "$ROOT/data/extension/$UUID"/*; do
+    install_file 0644 "$f" "usr/share/gnome-shell/extensions/$UUID/$(basename "$f")"
+done
+
+# ---- weekly check: systemd *user* units (each user switches it on in Preferences)
+install -d usr/lib/systemd/user
+python3 - "$ROOT" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+from spruce import schedule
+open("usr/lib/systemd/user/spruce-scan.service", "w").write(schedule.service_text(packaged=True))
+open("usr/lib/systemd/user/spruce-scan.timer", "w").write(schedule.timer_text())
+PY
+chmod 0644 usr/lib/systemd/user/*
+
 # ---- desktop integration
 install_file 0644 "$ROOT/data/app.spruce.Spruce.desktop" usr/share/applications/app.spruce.Spruce.desktop
 install_file 0644 "$ROOT/data/app.spruce.Spruce.metainfo.xml" usr/share/metainfo/app.spruce.Spruce.metainfo.xml
@@ -83,9 +99,11 @@ Section: utils
 Priority: optional
 Maintainer: lokeshpahal <lokeshpahal@users.noreply.github.com>
 Installed-Size: $INSTALLED_SIZE
-Depends: python3 (>= 3.11), python3-gi, python3-cryptography, gir1.2-gtk-4.0 (>= 4.10), gir1.2-adw-1 (>= 1.6), gir1.2-gdkpixbuf-2.0, pkexec, libglib2.0-bin
-Recommends: fwupd, ufw
-Suggests: spruce-pro, clamav, clamav-freshclam
+Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-4.0 (>= 4.10), gir1.2-adw-1 (>= 1.6), gir1.2-gdkpixbuf-2.0, pkexec, libglib2.0-bin, systemd
+Recommends: fwupd, ufw, libnotify-bin, gnome-shell
+Suggests: clamav, clamav-freshclam, rclone
+Replaces: spruce-pro
+Breaks: spruce-pro
 Homepage: https://pahalsoft.com/apps/spruce
 Description: Keep Ubuntu clean, fast and safe
  Spruce finds and removes junk (caches, logs, old Snap versions, leftover
@@ -94,9 +112,9 @@ Description: Keep Ubuntu clean, fast and safe
  settings and scans for viruses with ClamAV. Nothing is deleted without
  confirmation, and your own files always go to the Trash.
  .
- Spruce Pro (the spruce-pro package, sold separately) adds duplicates, similar
- photos, performance tools, a cloud storage report, a weekly check and a
- top-bar monitor.
+ It also finds duplicate files and similar photos, shows what uses memory and
+ slows startup, reports what fills Google Drive or OneDrive, runs an optional
+ weekly check and can show free space in the top bar. Free and open source.
 EOF
 
 cat > DEBIAN/postinst <<'EOF'
