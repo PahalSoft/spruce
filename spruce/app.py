@@ -5,7 +5,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from . import SUPPORT_URL, __version__, engine, protection, updates  # noqa: E402
 from .spacemap import SpaceMapPage  # noqa: E402
@@ -18,6 +18,23 @@ from .ui_protection import ProtectionPage  # noqa: E402
 from .ui_updates import UpdatesPage  # noqa: E402
 
 APP_ID = "app.spruce.Spruce"
+
+COFFEE_CSS = """
+.coffee-banner {
+  padding: 12px;
+  border-radius: 12px;
+  background: alpha(#ffdd00, 0.10);
+  border: 1px solid alpha(#ffdd00, 0.35);
+}
+.coffee-cup { font-size: 22px; }
+button.coffee-button {
+  background: #ffdd00;
+  color: #1d1d1f;
+  font-weight: bold;
+}
+button.coffee-button:hover { background: #f5d000; }
+button.coffee-button:active { background: #e6c400; }
+"""
 fmt = GLib.format_size
 
 PAGES = [
@@ -68,7 +85,11 @@ class SpruceWindow(Adw.ApplicationWindow):
 
         side_view = Adw.ToolbarView()
         side_view.add_top_bar(Adw.HeaderBar(title_widget=Adw.WindowTitle(title="Spruce")))
-        side_view.set_content(self.sidebar)
+        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        side.append(Gtk.ScrolledWindow(child=self.sidebar, vexpand=True,
+                                       hscrollbar_policy=Gtk.PolicyType.NEVER))
+        side.append(self._coffee_banner())
+        side_view.set_content(side)
 
         self.page_title = Adw.WindowTitle(title="Smart Scan")
         content_view = Adw.ToolbarView()
@@ -133,6 +154,24 @@ class SpruceWindow(Adw.ApplicationWindow):
         self._prefs = dlg
         dlg.connect("closed", lambda *_: setattr(self, "_prefs", None))
         dlg.present(self)
+
+    def _coffee_banner(self) -> Gtk.Widget:
+        """A small, always-visible card at the bottom of the sidebar."""
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["coffee-banner"],
+                       margin_start=10, margin_end=10, margin_bottom=10)
+        head = Gtk.Box(spacing=8)
+        head.append(Gtk.Label(label="☕", css_classes=["coffee-cup"]))
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        text.append(Gtk.Label(label="Spruce is free", xalign=0, css_classes=["heading"]))
+        text.append(Gtk.Label(label="If it helps you, a coffee keeps it going.", xalign=0, wrap=True,
+                              max_width_chars=22, css_classes=["caption", "dim-label"]))
+        head.append(text)
+        card.append(head)
+        btn = Gtk.Button(label="Buy me a coffee", css_classes=["pill", "coffee-button"],
+                         tooltip_text="Opens buymeacoffee.com in your browser")
+        btn.connect("clicked", lambda *_: self.open_support())
+        card.append(btn)
+        return card
 
     def _support_group(self) -> Adw.PreferencesGroup:
         group = Adw.PreferencesGroup(
@@ -444,6 +483,10 @@ class SpruceApp(Adw.Application):
 
     def do_startup(self):
         Adw.Application.do_startup(self)
+        css = Gtk.CssProvider()
+        css.load_from_string(COFFEE_CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css,
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         scan = Gio.SimpleAction.new("smart-scan", None)
         scan.connect("activate", lambda *_: self._smart_scan())
         self.add_action(scan)

@@ -38,6 +38,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.6.2" date="2026-11-27">
+      <description>
+        <p>A small "Buy me a coffee" card at the bottom of the sidebar.</p>
+      </description>
+    </release>
     <release version="0.6.1" date="2026-11-27">
       <description>
         <p>Fixes the Buy me a coffee link.</p>
