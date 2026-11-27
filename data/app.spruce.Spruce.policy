@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Spruce</vendor>
+  <vendor_url>https://pahalsoft.com/apps/spruce</vendor_url>
+  <icon_name>app.spruce.Spruce</icon_name>
+
+  <!-- The helper only runs a fixed list of actions; see /usr/libexec/spruce/spruce-helper. -->
+  <action id="app.spruce.Spruce.helper">
+    <description>Run Spruce system maintenance</description>
+    <message>Spruce needs your password to clean system files, install updates or change system settings</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/spruce/spruce-helper</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Spruce
+GenericName=System Cleaner
+Comment=Clean caches and junk, see what fills your drive, and keep Ubuntu fast and safe
+Exec=spruce
+Icon=app.spruce.Spruce
+Terminal=false
+Categories=System;GTK;
+Keywords=clean;cleaner;junk;cache;disk;space;storage;duplicate;uninstall;update;security;
+StartupNotify=true
+StartupWMClass=app.spruce.Spruce
+Actions=smart-scan;
+
+[Desktop Action smart-scan]
+Name=Run Smart Scan
+Exec=spruce --smart-scan

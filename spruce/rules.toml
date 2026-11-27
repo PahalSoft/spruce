@@ -1,0 +1,133 @@
+# Spruce cleanup rules - one [[rule]] per item in the Cleanup list.
+#
+# group  "user"   runs as you (no password)
+#        "system" runs through the admin helper (helper.py); the action is
+#                 fixed in the helper by `kind`, so these entries only describe it.
+# kind   "paths"  delete the listed paths (must be inside your home folder)
+#        "older"  delete files in `paths` not used for `days` days
+#                 (folders covered by other "paths" rules are skipped)
+#        "trash", "docker_images", or a system action id
+# recommended  ticked by default and included in "Clean recommended"
+# close_apps   process names that must not be running ("cmd:" = match command line)
+
+# ---------------------------------------------------------------- your files
+
+[[rule]]
+id = "thumbnails"
+title = "Thumbnail cache"
+group = "user"
+kind = "paths"
+paths = ["~/.cache/thumbnails"]
+recommended = true
+description = "Preview images of your files. Rebuilt automatically when you browse folders."
+
+[[rule]]
+id = "dev_caches"
+title = "Developer download caches"
+group = "user"
+kind = "paths"
+paths = ["~/.npm/_cacache", "~/.cache/pip", "~/.cache/uv", "~/.cache/yarn", "~/.cache/go-build"]
+recommended = true
+description = "npm, pip, uv, yarn and Go downloads. Re-downloaded when a project needs them."
+
+[[rule]]
+id = "media_sharing"
+title = "Media sharing cache"
+group = "user"
+kind = "paths"
+paths = ["~/.cache/rygel"]
+recommended = true
+description = "Index and thumbnails from the media sharing service (Rygel)."
+
+[[rule]]
+id = "old_cache"
+title = "App cache files unused for 30+ days"
+group = "user"
+kind = "older"
+paths = ["~/.cache"]
+days = 30
+recommended = true
+description = "Cache files no app has opened in a month. Apps recreate them if needed."
+
+[[rule]]
+id = "browser_caches"
+title = "Browser caches"
+group = "user"
+kind = "paths"
+paths = ["~/.cache/google-chrome", "~/.cache/chromium", "~/.cache/BraveSoftware", "~/.cache/mozilla", "~/snap/firefox/common/.cache"]
+close_apps = ["chrome", "chromium", "brave", "firefox", "firefox-bin"]
+close_label = "your browsers"
+description = "Saved copies of web pages. Logins, history and bookmarks are not affected; sites load a little slower at first."
+
+[[rule]]
+id = "gradle"
+title = "Gradle build cache"
+group = "user"
+kind = "paths"
+paths = ["~/.gradle/caches", "~/.gradle/daemon"]
+close_apps = ["cmd:android-studio", "cmd:GradleDaemon"]
+close_label = "Android Studio and Gradle"
+description = "Android/Java build dependencies. The next build re-downloads them and is slower once."
+
+[[rule]]
+id = "docker_images"
+title = "Unused Docker images"
+group = "user"
+kind = "docker_images"
+description = "Images no container uses. Volumes and running containers are not touched; images are re-pulled when needed."
+
+[[rule]]
+id = "trash"
+title = "Trash"
+group = "user"
+kind = "trash"
+description = "Files you deleted. Emptying the Trash removes them permanently."
+
+# ---------------------------------------------------------------- system (password)
+
+[[rule]]
+id = "apt_cache"
+title = "Downloaded package installers"
+group = "system"
+kind = "apt_cache"
+recommended = true
+description = "Installer files apt keeps after installing updates. Installed software stays."
+
+[[rule]]
+id = "journal"
+title = "System logs (keeps newest 200 MB)"
+group = "system"
+kind = "journal"
+recommended = true
+description = "Old entries from the system journal."
+
+[[rule]]
+id = "rotated_logs"
+title = "Old rotated log files"
+group = "system"
+kind = "rotated_logs"
+recommended = true
+description = "Archived logs in /var/log (*.gz, *.1, *.old). Current logs stay."
+
+[[rule]]
+id = "crash_reports"
+title = "Crash reports"
+group = "system"
+kind = "crash_reports"
+recommended = true
+description = "Reports from apps that crashed, in /var/crash."
+
+[[rule]]
+id = "old_snaps"
+title = "Old Snap app versions"
+group = "system"
+kind = "old_snaps"
+recommended = true
+description = "Inactive older versions Snap keeps. Your current apps stay, and Snap keeps at most 2 versions from now on."
+
+[[rule]]
+id = "autoremove"
+title = "Packages no longer needed"
+group = "system"
+kind = "autoremove"
+description = "Leftover dependencies and old kernels apt marks as unneeded."
