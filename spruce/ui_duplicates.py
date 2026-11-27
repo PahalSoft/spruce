@@ -8,7 +8,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
 from .files import MB  # noqa: E402
-from .ui_common import ago, alert, dropdown, esc, fmt, folder_button, in_thread  # noqa: E402
+from .ui_common import ago, alert, clear, dropdown, esc, fmt, folder_button, in_thread  # noqa: E402
 from .ui_files import MAX_ROWS, SelectableView  # noqa: E402
 
 from . import duplicates  # noqa: E402

@@ -5,16 +5,25 @@ removes junk, shows what fills your drive, uninstalls apps without leaving a
 trace, keeps every kind of software up to date and checks your security
 settings — and never deletes anything you haven't seen and confirmed.
 
-![Spruce Smart Scan](docs/screenshots/smart-scan.webp)
+**Free and open source** (GPL-3.0) · no account · no ads · no tracking
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/smart-scan-dark.png">
+  <img src="docs/screenshots/smart-scan.png" alt="Spruce Smart Scan: 12.3 GB can be freed, with buttons to scan again, clean recommended items or review them">
+</picture>
 
 ## Download
 
-Spruce runs on **Ubuntu 24.04 or newer** with GNOME. Download the `.deb` from the
-[latest release](https://github.com/PahalSoft/spruce/releases/latest) and install it:
+Spruce runs on **Ubuntu 24.04 or newer** with GNOME. Download and install the latest
+version:
 
 ```bash
-sudo apt install ./spruce_*_all.deb
+wget https://github.com/PahalSoft/spruce/releases/latest/download/spruce_all.deb
+sudo apt install ./spruce_all.deb
 ```
+
+Or download the `.deb` from the
+[latest release](https://github.com/PahalSoft/spruce/releases/latest) page.
 
 Then open **Spruce** from the app grid, or run `spruce`. To remove it:
 `sudo apt remove spruce`.
@@ -44,9 +53,36 @@ Then open **Spruce** from the app grid, or run `spruce`. To remove it:
 - **Weekly check & top-bar monitor** — optional: a weekly scan that tells you when
   something needs a look, and free space in the top bar.
 
-| | |
-|---|---|
-| ![Cleanup](docs/screenshots/cleanup.webp) | ![Space Map](docs/screenshots/space-map.webp) |
+<table>
+<tr>
+<td>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/cleanup-dark.png">
+  <img src="docs/screenshots/cleanup.png" alt="Cleanup: every item with its size and an explanation">
+</picture>
+
+</td>
+<td>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/space-map-dark.png">
+  <img src="docs/screenshots/space-map.png" alt="Space Map: a treemap of the home folder">
+</picture>
+
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/duplicates-dark.png">
+  <img src="docs/screenshots/duplicates.png" alt="Duplicates: sets of identical files, with the copy to keep marked">
+</picture>
+
+</td>
+</tr>
+</table>
 
 ### Careful by design
 

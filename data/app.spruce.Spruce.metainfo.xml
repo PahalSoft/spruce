@@ -24,6 +24,39 @@
       <li>Optional weekly check and a storage monitor in the top bar</li>
     </ul>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/PahalSoft/spruce/main/docs/screenshots/smart-scan.png</image>
+      <caption>Smart Scan measures junk, updates and security issues with one button</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/PahalSoft/spruce/main/docs/screenshots/cleanup.png</image>
+      <caption>Cleanup explains every item and only pre-selects the ones that are always safe</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/PahalSoft/spruce/main/docs/screenshots/space-map.png</image>
+      <caption>Space Map shows what fills your drive as a clickable map</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/PahalSoft/spruce/main/docs/screenshots/duplicates.png</image>
+      <caption>Duplicates finds exact copies and always keeps one</caption>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#a8dcc0</color>
+    <color type="primary" scheme_preference="dark">#1f5c43</color>
+  </branding>
+  <keywords>
+    <keyword>cleaner</keyword>
+    <keyword>disk space</keyword>
+    <keyword>junk</keyword>
+    <keyword>cache</keyword>
+    <keyword>duplicates</keyword>
+    <keyword>uninstall</keyword>
+    <keyword>updates</keyword>
+    <keyword>security</keyword>
+    <keyword>antivirus</keyword>
+  </keywords>
   <launchable type="desktop-id">app.spruce.Spruce.desktop</launchable>
   <url type="homepage">https://pahalsoft.com/apps/spruce</url>
   <url type="bugtracker">https://github.com/PahalSoft/spruce/issues</url>
@@ -38,6 +71,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.6.4" date="2026-11-27">
+      <description>
+        <p>Fixes a crash in Duplicates when showing results.</p>
+      </description>
+    </release>
     <release version="0.6.3" date="2026-11-27">
       <description>
         <p>Space Map scans much faster, especially the first scan after starting the computer: folders are read in parallel.</p>
