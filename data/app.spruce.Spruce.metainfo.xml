@@ -38,6 +38,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.6.3" date="2026-11-27">
+      <description>
+        <p>Space Map scans much faster, especially the first scan after starting the computer: folders are read in parallel.</p>
+      </description>
+    </release>
     <release version="0.6.2" date="2026-11-27">
       <description>
         <p>A small "Buy me a coffee" card at the bottom of the sidebar.</p>

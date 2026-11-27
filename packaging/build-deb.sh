@@ -33,7 +33,8 @@ import sys
 sys.path.insert(0, "/usr/share/spruce")
 from spruce.__main__ import main  # noqa: E402
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())
 EOF
 chmod 0755 usr/bin/spruce
 

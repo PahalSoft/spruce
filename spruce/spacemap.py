@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-import stat
 import sys
 import threading
 import time
@@ -17,8 +16,9 @@ gi.require_version("Graphene", "1.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango  # noqa: E402
 
+from .sizescan import SMALL_FILE, Node, scan_tree  # noqa: E402,F401 - re-exported for tests
+
 fmt = GLib.format_size
-SMALL_FILE = 1 << 20          # files under 1 MiB are grouped per folder
 MAX_TILES = 60                # tiles drawn per level; the rest become "smaller items"
 PALETTE = [(0x62, 0xa0, 0xea), (0x57, 0xe3, 0x89), (0xf8, 0xe4, 0x5c), (0xff, 0xa3, 0x48),
            (0xf6, 0x61, 0x51), (0xc0, 0x61, 0xcb), (0xcd, 0xab, 0x8f), (0x5b, 0xc8, 0xaf),
@@ -27,64 +27,6 @@ TEXT = (0x24 / 255, 0x1f / 255, 0x31 / 255)
 
 
 # ------------------------------------------------------------------ model
-
-class Node:
-    __slots__ = ("name", "path", "size", "is_dir", "children", "parent", "group")
-
-    def __init__(self, name, path, size=0, is_dir=False, parent=None, group=False):
-        self.name, self.path, self.size, self.is_dir = name, path, size, is_dir
-        self.children: list[Node] = []
-        self.parent, self.group = parent, group
-
-    def __repr__(self):
-        return f"Node({self.name!r}, {self.size})"
-
-
-def scan_tree(root: str, progress=None, cancelled=lambda: False) -> Node | None:
-    """Build a size tree of `root`, staying on its filesystem. Small files are grouped."""
-    root = os.path.abspath(root)
-    dev = os.lstat(root).st_dev
-    top = Node(os.path.basename(root) or root, root, is_dir=True)
-    stack, order, last = [top], [], 0.0
-    while stack:
-        if cancelled():
-            return None
-        node = stack.pop()
-        order.append(node)
-        if progress and time.monotonic() - last > 0.2:
-            last = time.monotonic()
-            progress(len(order), node.path)
-        small_size = small_count = 0
-        try:
-            with os.scandir(node.path) as it:
-                for e in it:
-                    try:
-                        st = e.stat(follow_symlinks=False)
-                    except OSError:
-                        continue
-                    if stat.S_ISDIR(st.st_mode):
-                        if st.st_dev == dev:
-                            child = Node(e.name, e.path, is_dir=True, parent=node)
-                            node.children.append(child)
-                            stack.append(child)
-                    else:
-                        size = st.st_blocks * 512
-                        if size >= SMALL_FILE:
-                            node.children.append(Node(e.name, e.path, size, parent=node))
-                        else:
-                            small_size += size
-                            small_count += 1
-        except OSError:
-            pass
-        if small_count:
-            label = f"{small_count} small file" + ("s" if small_count > 1 else "")
-            node.children.append(Node(label, node.path, small_size, parent=node, group=True))
-    for node in reversed(order):            # children come after parents in `order`
-        if node.is_dir:
-            node.size = sum(c.size for c in node.children)
-            node.children.sort(key=lambda c: c.size, reverse=True)
-    return top
-
 
 def visible_children(node: Node) -> list[Node]:
     """Children worth a tile; the rest are merged into one 'smaller items' node."""
