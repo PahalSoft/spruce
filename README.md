@@ -14,15 +14,24 @@ settings — and never deletes anything you haven't seen and confirmed.
 
 ## Download
 
-Spruce runs on **Ubuntu 24.04 or newer** with GNOME. Download and install the latest
-version:
+Spruce runs on **Ubuntu 24.04 or newer** with GNOME.
+
+**Recommended: install from the PPA**, so Spruce updates with the rest of Ubuntu
+(Ubuntu 24.04 LTS and 26.04 LTS):
+
+```bash
+sudo add-apt-repository ppa:pahalsoft/spruce
+sudo apt install spruce
+```
+
+**Or install the `.deb`** (any Ubuntu 24.04 or newer; you update it yourself):
 
 ```bash
 wget https://github.com/PahalSoft/spruce/releases/latest/download/spruce_all.deb
 sudo apt install ./spruce_all.deb
 ```
 
-Or download the `.deb` from the
+You can also download the `.deb` from the
 [latest release](https://github.com/PahalSoft/spruce/releases/latest) page.
 
 Then open **Spruce** from the app grid, or run `spruce`. To remove it:
