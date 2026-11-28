@@ -1,3 +1,10 @@
+spruce (0.8.0) unstable; urgency=medium
+
+  * Space Map: bubbles, a checklist of the biggest items, back and forward,
+    and Review and Remove, which moves chosen items to the Trash.
+
+ -- lokeshpahal <lokeshpahal@users.noreply.github.com>  Sat, 28 Nov 2026 13:00:00 +0530
+
 spruce (0.7.1) unstable; urgency=medium
 
   * Flatpak edition: neutral wording for the drive and the store summary.

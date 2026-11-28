@@ -58,8 +58,10 @@ Then open **Spruce** from the app grid, or run `spruce`. To remove it:
   Snap versions, unused Docker images and leftover packages, each with its size
   and a plain-English explanation. Browser caches stay locked until the browser
   is closed.
-- **Space Map** — a clickable treemap of your home folder, the whole drive or any
-  folder you choose.
+- **Space Map** — your home folder, the whole drive or any folder as bubbles sized by
+  how much space each item takes (or as tiles). Click to look inside, go back and
+  forward, tick what you don't need and move it to the Trash after a review.
+  Standard folders, app settings and keys can't be ticked.
 - **Large & Old files** — big files, and files you haven't opened in months.
 - **Applications** — uninstall apt, Snap and Flatpak apps completely, and find
   folders left behind by apps that are already gone.

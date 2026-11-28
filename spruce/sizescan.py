@@ -23,12 +23,13 @@ PARALLEL_MIN = 8              # fewer subtrees than this: not worth starting pro
 
 
 class Node:
-    __slots__ = ("name", "path", "size", "is_dir", "children", "parent", "group")
+    __slots__ = ("name", "path", "size", "is_dir", "children", "parent", "group", "items")
 
-    def __init__(self, name, path, size=0, is_dir=False, parent=None, group=False):
+    def __init__(self, name, path, size=0, is_dir=False, parent=None, group=False, items=1):
         self.name, self.path, self.size, self.is_dir = name, path, size, is_dir
         self.children: list[Node] = []
         self.parent, self.group = parent, group
+        self.items = items        # files and folders this node stands for, itself included
 
     def __repr__(self):
         return f"Node({self.name!r}, {self.size})"
@@ -84,7 +85,7 @@ def _fill(node: Node, dirs, big, small_size, small_count) -> list[Node]:
     node.children.extend(Node(n, os.path.join(node.path, n), s, parent=node) for n, s in big)
     if small_count:
         label = f"{small_count} small file" + ("s" if small_count > 1 else "")
-        node.children.append(Node(label, node.path, small_size, parent=node, group=True))
+        node.children.append(Node(label, node.path, small_size, parent=node, group=True, items=small_count))
     return subs
 
 
@@ -101,7 +102,7 @@ def _attach(top: Node, records: list[tuple]) -> int:
         node.children.extend(Node(n, os.path.join(node.path, n), s, parent=node) for n, s in big)
         if small_count:
             label = f"{small_count} small file" + ("s" if small_count > 1 else "")
-            node.children.append(Node(label, node.path, small_size, parent=node, group=True))
+            node.children.append(Node(label, node.path, small_size, parent=node, group=True, items=small_count))
     return len(records)
 
 
@@ -113,6 +114,7 @@ def _total(top: Node) -> None:
         stack.extend(c for c in n.children if c.is_dir)
     for node in reversed(order):            # children come after parents in `order`
         node.size = sum(c.size for c in node.children)
+        node.items = 1 + sum(c.items for c in node.children)
         node.children.sort(key=lambda c: c.size, reverse=True)
 
 
