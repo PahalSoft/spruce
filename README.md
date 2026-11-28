@@ -34,6 +34,19 @@ sudo apt install ./spruce_all.deb
 You can also download the `.deb` from the
 [latest release](https://github.com/PahalSoft/spruce/releases/latest) page.
 
+**Other Linux distributions: the Flatpak edition.** It has the tools that work on
+your home folder: cleanup of your own caches and Trash, Space Map, Large & Old,
+Duplicates, Similar Photos and Cloud. Flatpak's sandbox doesn't allow the system
+cleanup, uninstaller, updates, performance or security tools.
+
+```bash
+wget https://github.com/PahalSoft/spruce/releases/latest/download/spruce.flatpak
+flatpak install --user spruce.flatpak
+```
+
+Flatpak downloads the GNOME runtime it needs from Flathub the first time. The
+Flatpak edition doesn't update itself; install a newer `spruce.flatpak` the same way.
+
 Then open **Spruce** from the app grid, or run `spruce`. To remove it:
 `sudo apt remove spruce`.
 
