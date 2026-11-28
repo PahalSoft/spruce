@@ -194,7 +194,7 @@ class SpruceWindow(Adw.ApplicationWindow):
 
     def show_about(self):
         Adw.AboutDialog(application_name="Spruce", application_icon=APP_ID, version=__version__,
-                        comments="Keep your Ubuntu system clean, fast and safe.",
+                        comments=edition.TAGLINE,
                         website="https://pahalsoft.com/apps/spruce",
                         issue_url="https://github.com/PahalSoft/spruce/issues",
                         copyright="© 2026 lokeshpahal",
@@ -217,7 +217,7 @@ class SpruceWindow(Adw.ApplicationWindow):
                         margin_top=16, margin_bottom=16, margin_start=16, margin_end=16)
         title = Gtk.Box(spacing=8)
         title.append(Gtk.Image(icon_name="drive-harddisk-symbolic"))
-        title.append(Gtk.Label(label="Ubuntu drive", xalign=0, css_classes=["heading"]))
+        title.append(Gtk.Label(label=edition.DRIVE_LABEL, xalign=0, css_classes=["heading"]))
         self.disk_label = Gtk.Label(xalign=1, hexpand=True, css_classes=["dim-label", "numeric"])
         title.append(self.disk_label)
         self.disk_bar = Gtk.LevelBar(min_value=0, max_value=1)

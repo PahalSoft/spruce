@@ -361,7 +361,7 @@ def _log_history(outcomes, freed: int) -> None:
 def cli_scan() -> None:
     rules = load_rules()
     total, used, free = disk_usage()
-    print(f"Ubuntu drive: {format_size(used)} used of {format_size(total)}, {format_size(free)} free\n")
+    print(f"{edition.DRIVE_LABEL}: {format_size(used)} used of {format_size(total)}, {format_size(free)} free\n")
     grand = 0
     for r in scan(rules):
         size = "varies" if r.unknown_size else format_size(r.size)

@@ -20,6 +20,13 @@ SANDBOX_PAGES = {"scan", "cleanup", "space", "files", "cloud"}
 DISK_PATH = str(Path.home()) if SANDBOXED else "/"
 
 
+# Wording that names Ubuntu only where Spruce really is the Ubuntu app. The Flatpak
+# edition runs on any distribution and measures the drive that holds your home.
+DRIVE_LABEL = "Your drive" if SANDBOXED else "Ubuntu drive"
+TAGLINE = ("Keep your home folder clean and see what fills your drive." if SANDBOXED
+           else "Keep your Ubuntu system clean, fast and safe.")
+
+
 def page_allowed(key: str) -> bool:
     return not SANDBOXED or key in SANDBOX_PAGES
 

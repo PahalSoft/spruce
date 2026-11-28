@@ -1,3 +1,9 @@
+spruce (0.7.1) unstable; urgency=medium
+
+  * Flatpak edition: neutral wording for the drive and the store summary.
+
+ -- lokeshpahal <lokeshpahal@users.noreply.github.com>  Sat, 28 Nov 2026 11:00:00 +0530
+
 spruce (0.7.0) unstable; urgency=medium
 
   * Runs on Ubuntu 24.04 LTS.

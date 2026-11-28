@@ -74,6 +74,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.7.1" date="2026-11-28">
+      <description>
+        <p>The Flatpak edition no longer calls your disk the Ubuntu drive, since it runs on any Linux distribution.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-11-27">
       <description>
         <p>Spruce now runs on Ubuntu 24.04 LTS. Its app ID is now com.pahalsoft.Spruce; a dock icon pinned under the old ID moves over by itself.</p>

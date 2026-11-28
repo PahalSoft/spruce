@@ -40,6 +40,13 @@ class TestEdition(unittest.TestCase):
         self.assertIn("trash", ids)
         self.assertNotIn("browser_caches", ids)
 
+    def test_wording_names_ubuntu_only_in_the_full_edition(self):
+        sandboxed(False)
+        self.assertIn("Ubuntu", edition.DRIVE_LABEL)
+        sandboxed(True)
+        self.assertNotIn("Ubuntu", edition.DRIVE_LABEL)
+        self.assertNotIn("Ubuntu", edition.TAGLINE)
+
     def test_sandbox_pages_and_disk(self):
         sandboxed(True)
         self.assertEqual(edition.DISK_PATH, os.path.expanduser("~"))
