@@ -1,9 +1,13 @@
-// Spruce Monitor: free disk space in the top bar; memory and processor in its menu.
-// Warns once per session when the system drive passes 90% full.
+// Spruce's part of GNOME Shell. Two features, each switched in Spruce's Preferences
+// (stored in ~/.config/spruce/shell.json, which this watches):
+//  - monitor: free disk space in the top bar, memory and processor in its menu, and a
+//    warning once per session when the system drive passes 90% full;
+//  - reopen_apps: remembers which apps are open, so Spruce can reopen them at log in.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -15,6 +19,25 @@ const APP_ID = 'com.pahalsoft.Spruce.desktop';
 const INTERVAL_SECONDS = 5;
 const DISK_WARN = 0.9;
 const decoder = new TextDecoder();
+const encoder = new TextEncoder();
+
+const CONFIG = GLib.build_filenamev([GLib.get_user_config_dir(), 'spruce', 'shell.json']);
+const OPEN_APPS = GLib.build_filenamev([GLib.get_user_state_dir(), 'spruce', 'open-apps.json']);
+// The list of open apps is only saved once it has stayed the same this long. While the
+// computer shuts down, apps close one after another within a few seconds, so that never
+// replaces the list you actually had open.
+const SETTLE_SECONDS = 15;
+// Right after log in, wait longer, so Spruce has reopened your apps before anything is saved.
+const FIRST_SAVE_SECONDS = 60;
+
+function features() {
+    try {
+        const saved = JSON.parse(readText(CONFIG));
+        return {monitor: saved.monitor !== false, reopen_apps: saved.reopen_apps === true};
+    } catch (e) {
+        return {monitor: true, reopen_apps: false};     // before 0.9: the extension was only the monitor
+    }
+}
 
 function readText(path) {
     const [, bytes] = GLib.file_get_contents(path);
@@ -123,23 +146,93 @@ class SpruceIndicator extends PanelMenu.Button {
     }
 });
 
-export default class SpruceMonitor extends Extension {
-    enable() {
-        this._indicator = new Indicator();
-        Main.panel.addToStatusArea(this.uuid, this._indicator);
-        this._indicator.update();
-        this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTERVAL_SECONDS, () => {
-            this._indicator.update();
-            return GLib.SOURCE_CONTINUE;
+class AppTracker {
+    constructor() {
+        this._apps = Shell.AppSystem.get_default();
+        this._changedId = this._apps.connect('app-state-changed', () => this._schedule(SETTLE_SECONDS));
+        this._schedule(FIRST_SAVE_SECONDS);
+    }
+
+    _schedule(seconds) {
+        if (this._timer)
+            GLib.source_remove(this._timer);
+        this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, seconds, () => {
+            this._timer = null;
+            this._save();
+            return GLib.SOURCE_REMOVE;
         });
     }
 
-    disable() {
+    _save() {
+        try {
+            const apps = this._apps.get_running()
+                .map(app => app.get_id())
+                .filter(id => id && id.endsWith('.desktop') && id !== APP_ID);
+            const text = JSON.stringify({saved: Math.floor(Date.now() / 1000), apps}, null, 2);
+            GLib.mkdir_with_parents(GLib.path_get_dirname(OPEN_APPS), 0o700);
+            GLib.file_set_contents(OPEN_APPS, encoder.encode(text));
+        } catch (e) {
+            console.error(`Spruce: couldn't remember open apps: ${e}`);
+        }
+    }
+
+    // Never saves here: this also runs while the session ends, when apps are closing.
+    destroy() {
+        if (this._timer) {
+            GLib.source_remove(this._timer);
+            this._timer = null;
+        }
+        this._apps.disconnect(this._changedId);
+    }
+}
+
+export default class SpruceMonitor extends Extension {
+    enable() {
+        this._apply();
+        this._config = Gio.File.new_for_path(CONFIG).monitor_file(Gio.FileMonitorFlags.NONE, null);
+        this._configId = this._config.connect('changed', () => this._apply());
+    }
+
+    _apply() {
+        const want = features();
+        if (want.monitor && !this._indicator) {
+            this._indicator = new Indicator();
+            Main.panel.addToStatusArea(this.uuid, this._indicator);
+            this._indicator.update();
+            this._timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTERVAL_SECONDS, () => {
+                this._indicator.update();
+                return GLib.SOURCE_CONTINUE;
+            });
+        } else if (!want.monitor && this._indicator) {
+            this._stopMonitor();
+        }
+        if (want.reopen_apps && !this._tracker)
+            this._tracker = new AppTracker();
+        else if (!want.reopen_apps && this._tracker)
+            this._stopTracker();
+    }
+
+    _stopMonitor() {
         if (this._timer) {
             GLib.source_remove(this._timer);
             this._timer = null;
         }
         this._indicator?.destroy();
         this._indicator = null;
+    }
+
+    _stopTracker() {
+        this._tracker?.destroy();
+        this._tracker = null;
+    }
+
+    disable() {
+        if (this._config) {
+            this._config.disconnect(this._configId);
+            this._config.cancel();
+            this._config = null;
+        }
+        this._stopMonitor();
+        this._stopTracker();
     }
 }

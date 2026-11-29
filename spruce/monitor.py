@@ -1,7 +1,13 @@
-"""Install, enable and remove the Spruce Monitor top-bar extension, and the app launcher."""
+"""Install, enable and remove Spruce's GNOME Shell extension, and the app launcher.
+
+The extension does two things, each switched separately (see features()): the top-bar
+storage monitor, and remembering open apps so they can be reopened at log in. It stays
+installed and enabled while either is on.
+"""
 from __future__ import annotations
 
 import ast
+import json
 import os
 import shutil
 import subprocess
@@ -16,6 +22,43 @@ DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 TARGET = DATA / "gnome-shell/extensions" / UUID
 SYSTEM_EXT = Path("/usr/share/gnome-shell/extensions") / UUID    # from the .deb
 LAUNCHER = DATA / "applications/com.pahalsoft.Spruce.desktop"
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "spruce/shell.json"
+FEATURES = ("monitor", "reopen_apps")
+
+
+def features() -> dict[str, bool]:
+    """Which extension features are on. Without a settings file (before 0.9) the extension
+    was only the monitor, so the monitor counts as on."""
+    try:
+        saved = json.loads(CONFIG.read_text())
+    except (OSError, ValueError):
+        saved = {}
+    return {"monitor": saved.get("monitor", True) is not False, "reopen_apps": saved.get("reopen_apps") is True}
+
+
+def _write_features(values: dict[str, bool]) -> None:
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CONFIG.with_suffix(".tmp")
+    tmp.write_text(json.dumps(values, indent=2) + "\n")
+    tmp.replace(CONFIG)                     # one change for the extension to see
+
+
+def set_feature(name: str, on: bool) -> str | None:
+    """Switch one feature; installs the extension when the first one goes on and removes
+    it when the last one goes off. Returns a status message when it installed."""
+    if name not in FEATURES:
+        raise ValueError(name)
+    values = features() if installed_and_enabled() else {f: False for f in FEATURES}
+    values[name] = on
+    _write_features(values)
+    if any(values.values()):
+        return install() if not installed_and_enabled() else None
+    uninstall()
+    return None
+
+
+def feature_on(name: str) -> bool:
+    return installed_and_enabled() and features()[name]
 
 
 def launcher_text() -> str:
@@ -102,9 +145,14 @@ def installed() -> bool:
     return (TARGET / "extension.js").exists() or packaged()
 
 
-def enabled() -> bool:
+def installed_and_enabled() -> bool:
     return installed() and UUID in _gsettings_list("enabled-extensions") \
         and UUID not in _gsettings_list("disabled-extensions")
+
+
+def enabled() -> bool:
+    """The top-bar monitor is on."""
+    return feature_on("monitor")
 
 
 def running() -> bool:
@@ -127,8 +175,8 @@ def install() -> str:
     _gsettings_set("disabled-extensions", [u for u in _gsettings_list("disabled-extensions") if u != UUID])
     subprocess.run(["gnome-extensions", "enable", UUID], capture_output=True)
     if running():
-        return "The storage monitor is in your top bar"
-    return "Installed. Log out and back in to see it in your top bar"
+        return "Turned on"
+    return "Turned on. It starts working after you log out and back in"
 
 
 def uninstall() -> None:

@@ -1,4 +1,4 @@
-"""Preferences: weekly check and top-bar monitor."""
+"""Preferences: weekly check, top-bar monitor and reopening apps at log in."""
 from __future__ import annotations
 
 import gi
@@ -9,7 +9,7 @@ from gi.repository import Adw  # noqa: E402
 
 from .ui_common import ago, fmt  # noqa: E402
 
-from . import monitor, schedule  # noqa: E402
+from . import monitor, reopen, schedule  # noqa: E402
 
 
 def weekly_status() -> str:
@@ -63,13 +63,31 @@ def groups(window) -> list[Adw.PreferencesGroup]:
 
     def toggle_monitor(row, _p):
         try:
-            if row.get_active():
-                toast(monitor.install(), timeout=6)
-            else:
-                monitor.uninstall()
+            message = monitor.set_feature("monitor", row.get_active())
+            if message:
+                toast(message, timeout=6)
         except Exception as e:  # noqa: BLE001
             toast(f"Couldn't change the top bar monitor: {e}")
         row.set_subtitle(monitor_status())
     mon.connect("notify::active", toggle_monitor)
     bar.add(mon)
-    return [weekly, bar]
+
+    login = Adw.PreferencesGroup(
+        title="When you log in",
+        description="Like on a Mac: the apps you had open when you shut down or logged out open again. "
+                    "Each app decides where its windows go and what's inside them, such as your browser tabs.")
+    again = Adw.SwitchRow(title="Reopen the apps you had open", active=reopen.is_enabled(),
+                          subtitle=reopen.status())
+
+    def toggle_reopen(row, _p):
+        try:
+            if row.get_active():
+                toast(reopen.enable(), timeout=6)
+            else:
+                reopen.disable()
+        except Exception as e:  # noqa: BLE001
+            toast(f"Couldn't change reopening apps: {e}")
+        row.set_subtitle(reopen.status())
+    again.connect("notify::active", toggle_reopen)
+    login.add(again)
+    return [weekly, bar, login]

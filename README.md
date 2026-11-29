@@ -76,6 +76,8 @@ Then open **Spruce** from the app grid, or run `spruce`. To remove it:
   keep on this computer.
 - **Weekly check & top-bar monitor** — optional: a weekly scan that tells you when
   something needs a look, and free space in the top bar.
+- **Reopen your apps** — optional, like on a Mac: the apps you had open when you
+  shut down or logged out open again when you log in.
 
 <table>
 <tr>

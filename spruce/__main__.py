@@ -6,6 +6,11 @@ def main() -> int:
         from .engine import cli_scan
         cli_scan()
         return 0
+    if "--reopen-apps" in sys.argv:              # at log in, from the login item
+        from .reopen import reopen
+        started = reopen()
+        print(f"spruce: reopened {len(started)} app(s)", flush=True)
+        return 0
     if "--background-scan" in sys.argv:          # the weekly check, run by a systemd user timer
         from .schedule import background_scan
         background_scan()

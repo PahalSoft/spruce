@@ -21,7 +21,7 @@
       <li>Complete app uninstaller with leftover finder, and all updates in one place</li>
       <li>Running apps, startup apps and boot time</li>
       <li>Security checks and ClamAV virus scanning with quarantine</li>
-      <li>Optional weekly check and a storage monitor in the top bar</li>
+      <li>Optional weekly check, a storage monitor in the top bar, and reopening your apps at log in</li>
     </ul>
   </description>
   <screenshots>
@@ -74,6 +74,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.9.0" date="2026-11-29">
+      <description>
+        <p>Reopen the apps you had open: like on a Mac, the apps open when you shut down or log out start again when you log in. Turn it on in Preferences.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-11-28">
       <description>
         <p>A new Space Map: the biggest items of a folder as bubbles, a checklist to choose what you don't need, back and forward, and Review and Remove, which moves your choices to the Trash. Standard folders, app settings and keys are protected.</p>

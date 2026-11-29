@@ -1,3 +1,9 @@
+spruce (0.9.0) unstable; urgency=medium
+
+  * Reopen the apps you had open, when you log in (Preferences).
+
+ -- lokeshpahal <lokeshpahal@users.noreply.github.com>  Sun, 29 Nov 2026 18:00:00 +0530
+
 spruce (0.8.0) unstable; urgency=medium
 
   * Space Map: bubbles, a checklist of the biggest items, back and forward,

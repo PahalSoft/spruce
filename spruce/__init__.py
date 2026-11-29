@@ -1,5 +1,5 @@
 """Spruce - keep your Ubuntu system clean."""
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 # Spruce is free. If it helps you, you can buy the developer a coffee.
 SUPPORT_URL = "https://buymeacoffee.com/lokeshpahal"
