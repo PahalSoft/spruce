@@ -1,3 +1,9 @@
+spruce (0.10.0) unstable; urgency=medium
+
+  * Preferences: mirror or extend the screen for Remote Desktop (RDP).
+
+ -- lokeshpahal <lokeshpahal@users.noreply.github.com>  Thu, 03 Dec 2026 12:00:00 +0530
+
 spruce (0.9.0) unstable; urgency=medium
 
   * Reopen the apps you had open, when you log in (Preferences).

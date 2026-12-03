@@ -74,6 +74,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.10.0" date="2026-12-03">
+      <description>
+        <p>Desktop sharing: choose whether a tablet or another computer connecting with Remote Desktop mirrors this screen or becomes a second screen of its own. In Preferences.</p>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-11-29">
       <description>
         <p>Reopen the apps you had open: like on a Mac, the apps open when you shut down or log out start again when you log in. Turn it on in Preferences.</p>

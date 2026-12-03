@@ -1,15 +1,15 @@
-"""Preferences: weekly check, top-bar monitor and reopening apps at log in."""
+"""Preferences: weekly check, top-bar monitor, reopening apps at log in, desktop sharing."""
 from __future__ import annotations
 
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
 from .ui_common import ago, fmt  # noqa: E402
 
-from . import monitor, reopen, schedule  # noqa: E402
+from . import monitor, reopen, schedule, sharing  # noqa: E402
 
 
 def weekly_status() -> str:
@@ -90,4 +90,32 @@ def groups(window) -> list[Adw.PreferencesGroup]:
         row.set_subtitle(reopen.status())
     again.connect("notify::active", toggle_reopen)
     login.add(again)
-    return [weekly, bar, login]
+    groups = [weekly, bar, login]
+    if sharing.available():
+        groups.append(sharing_group(toast))
+    return groups
+
+
+SHARE_CHOICES = [(sharing.MIRROR, "Mirror"), (sharing.EXTEND, "Extend")]
+
+
+def sharing_group(toast) -> Adw.PreferencesGroup:
+    group = Adw.PreferencesGroup(
+        title="Desktop sharing",
+        description="When a tablet or another computer connects with Remote Desktop (RDP), Mirror shows it "
+                    "this screen; Extend makes it a second screen, with its own windows.")
+    row = Adw.ComboRow(title="Remote Desktop shows", subtitle=sharing.status(),
+                       model=Gtk.StringList.new([label for _v, label in SHARE_CHOICES]))
+    values = [v for v, _l in SHARE_CHOICES]
+    current = sharing.mode()
+    row.set_selected(values.index(current) if current in values else 0)
+
+    def changed(r, _p):
+        try:
+            sharing.set_mode(values[r.get_selected()])
+            toast("Saved. It applies the next time a device connects", timeout=5)
+        except Exception as e:  # noqa: BLE001
+            toast(f"Couldn't change desktop sharing: {e}")
+    row.connect("notify::selected", changed)
+    group.add(row)
+    return group

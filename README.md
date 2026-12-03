@@ -78,6 +78,9 @@ Then open **Spruce** from the app grid, or run `spruce`. To remove it:
   something needs a look, and free space in the top bar.
 - **Reopen your apps** — optional, like on a Mac: the apps you had open when you
   shut down or logged out open again when you log in.
+- **Desktop sharing mode** — when a tablet or another computer connects with GNOME
+  Remote Desktop (RDP), choose whether it mirrors this screen or becomes a second
+  screen of its own.
 
 <table>
 <tr>
