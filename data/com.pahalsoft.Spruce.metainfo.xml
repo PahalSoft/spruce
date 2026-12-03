@@ -74,6 +74,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.11.0" date="2026-12-03">
+      <description>
+        <p>Use an Android tablet as a screen over a USB cable: faster and steadier than Wi-Fi. Spruce finds the tablet, keeps your internet on Wi-Fi, and shows the address to connect to. In Preferences → Desktop sharing.</p>
+      </description>
+    </release>
     <release version="0.10.0" date="2026-12-03">
       <description>
         <p>Desktop sharing: choose whether a tablet or another computer connecting with Remote Desktop mirrors this screen or becomes a second screen of its own. In Preferences.</p>

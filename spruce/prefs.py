@@ -9,7 +9,7 @@ from gi.repository import Adw, Gtk  # noqa: E402
 
 from .ui_common import ago, fmt  # noqa: E402
 
-from . import monitor, reopen, schedule, sharing  # noqa: E402
+from . import monitor, reopen, schedule, sharing, tablet  # noqa: E402
 
 
 def weekly_status() -> str:
@@ -92,14 +92,14 @@ def groups(window) -> list[Adw.PreferencesGroup]:
     login.add(again)
     groups = [weekly, bar, login]
     if sharing.available():
-        groups.append(sharing_group(toast))
+        groups.append(sharing_group(toast, window))
     return groups
 
 
 SHARE_CHOICES = [(sharing.MIRROR, "Mirror"), (sharing.EXTEND, "Extend")]
 
 
-def sharing_group(toast) -> Adw.PreferencesGroup:
+def sharing_group(toast, window=None) -> Adw.PreferencesGroup:
     group = Adw.PreferencesGroup(
         title="Desktop sharing",
         description="When a tablet or another computer connects with Remote Desktop (RDP), Mirror shows it "
@@ -118,4 +118,18 @@ def sharing_group(toast) -> Adw.PreferencesGroup:
             toast(f"Couldn't change desktop sharing: {e}")
     row.connect("notify::selected", changed)
     group.add(row)
+
+    if tablet.available() and window is not None:
+        usb = Adw.ActionRow(title="Use a tablet as a screen",
+                            subtitle="Connect an Android tablet with a USB cable: faster than Wi-Fi",
+                            activatable=True)
+        usb.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+
+        def open_tablet(_r):
+            from .ui_tablet import TabletPage
+            dialog = getattr(window, "_prefs", None)
+            if dialog is not None:
+                dialog.push_subpage(TabletPage(toast))
+        usb.connect("activated", open_tablet)
+        group.add(usb)
     return group

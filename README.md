@@ -80,7 +80,8 @@ Then open **Spruce** from the app grid, or run `spruce`. To remove it:
   shut down or logged out open again when you log in.
 - **Desktop sharing mode** — when a tablet or another computer connects with GNOME
   Remote Desktop (RDP), choose whether it mirrors this screen or becomes a second
-  screen of its own.
+  screen of its own. **Tablet as a screen** walks you through connecting an Android
+  tablet by USB cable (faster than Wi-Fi) and keeps your internet on Wi-Fi meanwhile.
 
 <table>
 <tr>
